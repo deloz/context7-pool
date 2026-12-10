@@ -3,7 +3,7 @@ use std::{collections::HashMap, sync::Arc};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use bcrypt::{DEFAULT_COST, hash, verify};
 use chrono::{DateTime, Duration, Utc};
-use rand::{TryRngCore, rngs::OsRng};
+use rand::{TryRng, rngs::SysRng};
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait,
     PaginatorTrait, QueryFilter, QueryOrder, QuerySelect, Set, TransactionTrait,
@@ -488,7 +488,7 @@ fn normalize_relay_token_name(raw: &str) -> String {
 
 fn generate_token(prefix: &str) -> AppResult<(String, String)> {
     let mut raw = [0_u8; 32];
-    OsRng
+    SysRng
         .try_fill_bytes(&mut raw)
         .map_err(|err| AppError::Internal(format!("generate token: {err}")))?;
     let token = format!("{prefix}{}", URL_SAFE_NO_PAD.encode(raw));
